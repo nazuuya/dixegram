@@ -7,12 +7,26 @@ package com.exteragram.messenger.player;
 import android.graphics.Bitmap;
 import android.util.SparseIntArray;
 
+import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.audioinfo.AudioInfo;
 import org.telegram.ui.ActionBar.Theme;
 
 public final class MusicThemeController {
+
+    private static MessageObject requestedMessage;
+    private static final ImageReceiver artworkReceiver = new ImageReceiver();
+
+    static {
+        artworkReceiver.setDelegate((receiver, set, thumb, memCache) -> {
+            final MessageObject message = requestedMessage;
+            if (set && message != null && message == MediaController.getInstance().getPlayingMessageObject()
+                    && receiver.hasBitmapImage()) {
+                CoverColorExtractor.extract(message, receiver, seed -> onCoverExtracted(message, seed));
+            }
+        });
+    }
 
     private MusicThemeController() {
     }
@@ -29,19 +43,20 @@ public final class MusicThemeController {
             applySeed(seed);
             return;
         }
+        Theme.setMusicThemeColors(null);
         final AudioInfo audioInfo = media.getAudioInfo();
         final Bitmap cover = audioInfo != null ? audioInfo.getCover() : null;
         if (cover != null && !cover.isRecycled()) {
-            Theme.setMusicThemeColors(null);
             CoverColorExtractor.extractBitmap(message, cover, result -> {
                 if (result != CoverColorExtractor.NO_SEED) {
                     onCoverExtracted(message, result);
-                } else {
-                    Theme.setMusicThemeColors(null);
                 }
             });
-        } else {
-            Theme.setMusicThemeColors(null);
+            return;
+        }
+        requestedMessage = message;
+        if (PlayerCovers.setCover(artworkReceiver, message, 360, true) && artworkReceiver.hasBitmapImage()) {
+            CoverColorExtractor.extract(message, artworkReceiver, seed -> onCoverExtracted(message, seed));
         }
     }
 
