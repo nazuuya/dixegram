@@ -9340,6 +9340,10 @@ public class Theme {
         return getMusicThemeColor(key, currentColors.get(key));
     }
 
+    public static int getColorWithoutMusicTheme(int key) {
+        return getColorFromTable(currentColors, key, null);
+    }
+
     public static int getColor(int key) {
         return getColor(key, null, false);
     }
