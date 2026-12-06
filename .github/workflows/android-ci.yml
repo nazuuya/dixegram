@@ -1,0 +1,112 @@
+name: Android CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-lite-beta:
+    name: Build Lite Beta APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Verify Gradle wrapper JARs
+        run: |
+          cat > /tmp/gradle-wrapper-checksums.txt <<'EOF'
+          e2b82129ab64751fd40437007bd2f7f2afb3c6e41a9198e628650b22d5824a14  gradle/wrapper/gradle-wrapper.jar
+          575098db54a998ff1c6770b352c3b16766c09848bee7555dab09afc34e8cf590  TMessagesProj_Modules/media/gradle/wrapper/gradle-wrapper.jar
+          cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8  TMessagesProj/jni/tlottie/examples/android/gradle/wrapper/gradle-wrapper.jar
+          7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  TMessagesProj/jni/twidget/widget-sandbox/apps/android/gradle/wrapper/gradle-wrapper.jar
+          7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  TMessagesProj/jni/twidget/widget-sandbox/packages/android/gradle/wrapper/gradle-wrapper.jar
+          76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3  TMessagesProj/jni/wallet-engine/examples/android/gradle/wrapper/gradle-wrapper.jar
+          3dc39ad650d40f6c029bd8ff605c6d95865d657dbfdeacdb079db0ddfffedf9f  TMessagesProj/lib/jlatexmath/gradle/wrapper/gradle-wrapper.jar
+          EOF
+          sha256sum --check /tmp/gradle-wrapper-checksums.txt
+          actual=$(find . -type f -name gradle-wrapper.jar | wc -l)
+          test "$actual" -eq 7 || { echo "Unexpected Gradle wrapper JAR count: $actual (expected 7)"; exit 1; }
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.1'
+          # The root wrapper is byte-for-byte identical to the ExteraGram/AyuGram upstream wrapper.
+          # Its SHA-256 is checked explicitly above; Gradle's current allowlist has not caught up yet.
+          validate-wrappers: false
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android SDK components
+        run: |
+          # API 37 is currently distributed through the Android SDK preview channel.
+          # The project requests CMake 4.0.0+, so select the newest available SDK package.
+          sdkmanager --channel=3 --install "platforms;android-37.0"
+          sdkmanager --channel=3 --install "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare CI-only API properties and signing key
+        env:
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID || '4' }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH || 'ci-placeholder' }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || '' }}
+        run: |
+          mkdir -p TMessagesProj/config
+          STORE_PASS="dixegram-ci-${GITHUB_RUN_ID}"
+          KEY_ALIAS="dixegram-ci"
+          keytool -genkeypair -v \
+            -keystore TMessagesProj/config/exteraGram.jks \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+            -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=Dixegram CI, OU=Build, O=Dixegram, L=CI, S=CI, C=FI"
+          {
+            printf 'APP_ID=%s\n' "$TELEGRAM_APP_ID"
+            printf 'APP_HASH="%s"\n' "$TELEGRAM_APP_HASH"
+            printf 'MAPS_V2_API="%s"\n' "$GOOGLE_MAPS_API_KEY"
+            printf 'SIGNING_KEY_STORE_PASSWORD=%s\n' "$STORE_PASS"
+            printf 'SIGNING_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'SIGNING_KEY_PASSWORD=%s\n' "$STORE_PASS"
+          } > API_KEYS
+
+      - name: Build APK
+        run: gradle --no-daemon --stacktrace :TMessagesProj:assembleLiteBetaDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dixegram-lite-beta-debug
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14

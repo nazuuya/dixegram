@@ -1764,13 +1764,16 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         if (messageObject == null || receiver == null) {
             return;
         }
-        if (!ExteraConfig.getPlayerCoverColors() || !receiver.hasBitmapImage()) {
+        if (!receiver.hasBitmapImage()) {
             return;
         }
         CoverColorExtractor.extract(messageObject, receiver, seed -> {
             if (lastMessageObject == messageObject) {
-                updateCoverColors(true);
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerColorsChanged);
+                MusicThemeController.onCoverExtracted(messageObject, seed);
+                if (ExteraConfig.getPlayerCoverColors()) {
+                    updateCoverColors(true);
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerColorsChanged);
+                }
             }
         });
     }

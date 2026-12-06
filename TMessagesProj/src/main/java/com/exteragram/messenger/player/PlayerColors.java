@@ -277,9 +277,63 @@ public final class PlayerColors {
         return new CoverResourcesProvider(base, overrides, dark);
     }
 
-    private SparseIntArray buildOverrides() {
+    public SparseIntArray buildOverrides() {
         final SparseIntArray overrides = new SparseIntArray();
         overrides.put(Theme.key_dialogBackground, background);
+        // Global navigation and dialog surfaces.
+        overrides.put(Theme.key_actionBarDefault, background);
+        overrides.put(Theme.key_actionBarDefaultIcon, icon);
+        overrides.put(Theme.key_actionBarDefaultTitle, text);
+        overrides.put(Theme.key_actionBarDefaultSubtitle, textSecondary);
+        overrides.put(Theme.key_chats_name, text);
+        overrides.put(Theme.key_chats_nameMessage, textSecondary);
+        overrides.put(Theme.key_chats_message, textSecondary);
+        overrides.put(Theme.key_chats_actionMessage, textSecondary);
+        overrides.put(Theme.key_chats_unreadCounter, accent);
+        overrides.put(Theme.key_chats_unreadCounterText, onAccent);
+
+        // Message bubbles and their primary text colors.
+        final int incomingBubble = withTone(background, dark ? 20f : 96f, 8.0);
+        final int outgoingBubble = withTone(accent, dark ? 30f : 90f, 22.0);
+        overrides.put(Theme.key_chat_inBubble, incomingBubble);
+        overrides.put(Theme.key_chat_outBubble, outgoingBubble);
+        overrides.put(Theme.key_chat_inBubbleSelected, withTone(incomingBubble, dark ? 28f : 90f, 8.0));
+        overrides.put(Theme.key_chat_outBubbleSelected, withTone(outgoingBubble, dark ? 38f : 82f, 22.0));
+        if (Theme.getColorWithoutMusicTheme(Theme.key_chat_outBubbleGradient1) != 0) {
+            overrides.put(Theme.key_chat_outBubbleGradient1, withTone(accent, dark ? 34f : 88f, 22.0));
+        }
+        if (Theme.getColorWithoutMusicTheme(Theme.key_chat_outBubbleGradient2) != 0) {
+            overrides.put(Theme.key_chat_outBubbleGradient2, withTone(accent, dark ? 30f : 84f, 22.0));
+        }
+        if (Theme.getColorWithoutMusicTheme(Theme.key_chat_outBubbleGradient3) != 0) {
+            overrides.put(Theme.key_chat_outBubbleGradient3, withTone(accent, dark ? 26f : 80f, 22.0));
+        }
+        overrides.put(Theme.key_chat_inBubbleShadow, incomingBubble);
+        overrides.put(Theme.key_chat_outBubbleShadow, outgoingBubble);
+        overrides.put(Theme.key_chat_inTimeText, textSecondary);
+        overrides.put(Theme.key_chat_outTimeText, onAccent);
+        overrides.put(Theme.key_chat_inReplyLine, accent);
+        overrides.put(Theme.key_chat_outReplyLine, onAccent);
+        overrides.put(Theme.key_chat_inReplyNameText, accent);
+        overrides.put(Theme.key_chat_outReplyNameText, onAccent);
+        overrides.put(Theme.key_chat_inReplyMessageText, textSecondary);
+        overrides.put(Theme.key_chat_outReplyMessageText, onAccent);
+        overrides.put(Theme.key_chat_inAudioTitleText, text);
+        overrides.put(Theme.key_chat_outAudioTitleText, onAccent);
+        overrides.put(Theme.key_chat_inAudioPerformerText, textSecondary);
+        overrides.put(Theme.key_chat_outAudioPerformerText, onAccent);
+        overrides.put(Theme.key_chat_inFileNameText, text);
+        overrides.put(Theme.key_chat_outFileNameText, onAccent);
+        overrides.put(Theme.key_chat_inFileInfoText, textSecondary);
+        overrides.put(Theme.key_chat_outFileInfoText, onAccent);
+        overrides.put(Theme.key_chat_inVenueInfoText, textSecondary);
+        overrides.put(Theme.key_chat_outVenueInfoText, onAccent);
+        overrides.put(Theme.key_chat_inContactNameText, accent);
+        overrides.put(Theme.key_chat_outContactNameText, onAccent);
+        overrides.put(Theme.key_chat_inPreviewLine, accent);
+        overrides.put(Theme.key_chat_outPreviewLine, onAccent);
+        overrides.put(Theme.key_chat_inViews, textSecondary);
+        overrides.put(Theme.key_chat_outViews, onAccent);
         overrides.put(Theme.key_windowBackgroundWhite, background);
         overrides.put(Theme.key_player_background, background);
         overrides.put(Theme.key_dialogTextBlack, text);

@@ -92,6 +92,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 
+import com.exteragram.messenger.player.MusicThemeController;
 import com.exteragram.messenger.messageexport.ChatScreenshotExportBridge;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.export.ui.ExportProgressSheet;
@@ -627,6 +628,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         globalObserversGroup = NotificationCenter.getGlobalInstance()
             .createObserversGroup(this)
+            .add(NotificationCenter.didSetNewTheme)
             .add(NotificationCenter.needShowAlert)
             .add(NotificationCenter.reloadInterface)
             .add(NotificationCenter.suggestedLangpack)
@@ -1495,6 +1497,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             .createObserversGroup(this)
             .add(NotificationCenter.openBoostForUsersDialog)
             .add(NotificationCenter.appDidLogout)
+            .add(NotificationCenter.messagePlayingDidStart)
+            .add(NotificationCenter.messagePlayingPlayStateChanged)
+            .add(NotificationCenter.messagePlayingDidReset)
             .add(NotificationCenter.mainUserInfoChanged)
             .add(NotificationCenter.attachMenuBotsDidLoad)
             .add(NotificationCenter.didUpdateConnectionState)
@@ -1512,6 +1517,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             .add(NotificationCenter.currentUserPremiumStatusChanged)
             .add(NotificationCenter.chatSwitchedForum)
             .add(NotificationCenter.guardBotDecisionResult);
+        MusicThemeController.onPlaybackChanged();
     }
 
     private void syncDrawerContainerEnabled() {
@@ -7700,6 +7706,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     @SuppressWarnings("unchecked")
     public void didReceivedNotification(int id, final int account, Object... args) {
+        if (id == NotificationCenter.didSetNewTheme) {
+            MusicThemeController.onPlaybackChanged();
+        }
+        if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset) {
+            MusicThemeController.onPlaybackChanged();
+        }
         if (id == NotificationCenter.appDidLogout) {
             switchToAvailableAccountOrLogout();
         } else if (id == NotificationCenter.openBoostForUsersDialog) {

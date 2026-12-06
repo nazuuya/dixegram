@@ -59,6 +59,7 @@ public final class CoverColorExtractor {
     private static final HashMap<String, ArrayList<Utilities.Callback<Integer>>> pending = new HashMap<>();
     private static final HashMap<String, Integer> pendingSizes = new HashMap<>();
     private static final HashMap<String, String> pendingKeys = new HashMap<>();
+    private static final HashMap<String, Boolean> directPending = new HashMap<>();
 
     private CoverColorExtractor() {
     }
@@ -176,6 +177,63 @@ public final class CoverColorExtractor {
                     for (Utilities.Callback<Integer> c : list) {
                         c.run(value);
                     }
+                }
+            });
+        });
+    }
+
+    public static void extractBitmap(MessageObject messageObject, Bitmap bitmap, Utilities.Callback<Integer> callback) {
+        final String key = getKey(messageObject);
+        if (key == null || bitmap == null || bitmap.isRecycled()) {
+            return;
+        }
+        final Integer cached = cache.get(key);
+        if (cached != null && cached != NO_SEED) {
+            if (callback != null) {
+                callback.run(cached);
+            }
+            return;
+        }
+        if (directPending.containsKey(key)) {
+            return;
+        }
+        directPending.put(key, true);
+        Utilities.globalQueue.postRunnable(() -> {
+            int seed = NO_SEED;
+            int[] glow = null;
+            Bitmap sample = null;
+            try {
+                sample = createSample(bitmap);
+                final List<Palette.Swatch> swatches = new Palette.Builder(sample)
+                        .maximumColorCount(MAX_COLORS)
+                        .clearFilters()
+                        .generate()
+                        .getSwatches();
+                seed = computeSeed(swatches);
+                glow = seed == NO_SEED ? null : computeGlow(swatches, seed);
+            } catch (Throwable e) {
+                FileLog.e(e);
+            } finally {
+                if (sample != null) {
+                    sample.recycle();
+                }
+            }
+            final int result = seed;
+            final int[] glowResult = glow;
+            AndroidUtilities.runOnUIThread(() -> {
+                directPending.remove(key);
+                if (result != NO_SEED) {
+                    cache.put(key, result);
+                } else {
+                    cache.remove(key);
+                }
+                if (glowResult != null) {
+                    glowCache.put(key, glowResult);
+                } else {
+                    glowCache.remove(key);
+                }
+                if (callback != null) {
+                    callback.run(result);
                 }
             });
         });

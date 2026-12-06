@@ -153,6 +153,45 @@ import java.util.concurrent.CountDownLatch;
 
 public class Theme {
 
+    // Dixegram: temporary album-art palette. Kept separate from saved theme data.
+    private static SparseIntArray musicThemeColors;
+
+    private static int getMusicThemeColor(int key, int fallback) {
+        final SparseIntArray colors = musicThemeColors;
+        if (colors != null) {
+            final int index = colors.indexOfKey(key);
+            if (index >= 0) {
+                return colors.valueAt(index);
+            }
+        }
+        return fallback;
+    }
+
+    public static void setMusicThemeColors(@Nullable SparseIntArray colors) {
+        final SparseIntArray next = colors == null ? null : colors.clone();
+        final SparseIntArray current = musicThemeColors;
+        if (sameMusicThemeColors(current, next)) {
+            return;
+        }
+        musicThemeColors = next;
+        AndroidUtilities.runOnUIThread(() -> refreshThemeColors(false, true));
+    }
+
+    private static boolean sameMusicThemeColors(SparseIntArray first, SparseIntArray second) {
+        if (first == second) {
+            return true;
+        }
+        if (first == null || second == null || first.size() != second.size()) {
+            return false;
+        }
+        for (int i = 0; i < first.size(); i++) {
+            if (first.keyAt(i) != second.keyAt(i) || first.valueAt(i) != second.valueAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static final String DEFAULT_BACKGROUND_SLUG = "d";
     public static final String THEME_BACKGROUND_SLUG = "t";
     public static final String COLOR_BACKGROUND_SLUG = "c";
@@ -9276,7 +9315,7 @@ public class Theme {
             return 0x00ffffff;
         }
         if (provider != null) {
-            return provider.getColor(key);
+            return getMusicThemeColor(key, provider.getColor(key));
         }
         return getColor(key, null, true);
     }
@@ -9292,13 +9331,17 @@ public class Theme {
                     return compactColor;
                 }
             }
-            return provider.getColor(key);
+            return getMusicThemeColor(key, provider.getColor(key));
         }
         return getColor(key);
     }
 
     public static int getCurrentColor(int key) {
-        return currentColors.get(key);
+        return getMusicThemeColor(key, currentColors.get(key));
+    }
+
+    public static int getColorWithoutMusicTheme(int key) {
+        return getColorFromTable(currentColors, key, null);
     }
 
     public static int getColor(int key) {
@@ -9333,7 +9376,7 @@ public class Theme {
         resolvingDividerColor = true;
         try {
             if (provider != null) {
-                return provider.getColor(key_divider);
+                return getMusicThemeColor(key_divider, provider.getColor(key_divider));
             }
             return getRawColor(key_divider, null, style != DividerStyle.LINE);
         } finally {
@@ -9348,7 +9391,7 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
-        return getColorFromTable(currentColors, key, isDefault);
+        return getMusicThemeColor(key, getColorFromTable(currentColors, key, isDefault));
     }
 
     /**

@@ -21,24 +21,45 @@
 <a id="english"></a>
 ## English
 
-**Dixegram** is an independent Android Telegram client fork based on [exteraGram](https://github.com/exteraSquad/exteraGram). Its planned original feature is native **Music Theme**.
+**Dixegram** is an independent, open-source Android Telegram client fork based on [exteraGram](https://github.com/exteraSquad/exteraGram), which builds on Telegram for Android. The project keeps the familiar Telegram messaging experience while developing its own identity, interface adjustments and native **Music Theme** feature.
 
-> Dixegram is not an official Telegram or exteraGram release and is not affiliated with or endorsed by either project. This is a modified version and is intentionally presented under a different name and icon.
+> Dixegram is not an official Telegram or exteraGram release and is not affiliated with or endorsed by either project. It is a modified client with its own name and visual identity.
+
+### What kind of client is Dixegram?
+
+Dixegram is an alternative Android app for using Telegram — not a separate messaging network, bot or standalone music player. It uses the Telegram for Android codebase and the exteraGram fork as its foundation, while this project develops its own interface decisions and built-in features. Your Telegram account and chats remain part of Telegram; Dixegram does not introduce a separate account system or its own messaging servers.
+
+The goal is to preserve familiar Telegram functionality and upstream improvements while adding integrated client-side features. The first major custom feature being developed is Music Theme.
+
+### What is Music Theme?
+
+**Music Theme** is Dixegram's planned dynamic interface-colour system. Instead of applying a fixed accent, it derives a colour palette from the album artwork of the currently playing music and uses that palette to recolour supported parts of the app.
+
+The intended behaviour:
+
+- 🎨 Extract a seed colour from the current track's cover and generate a Material You / Material 3-inspired palette.
+- 🔄 Recalculate and apply the palette when the playing track changes.
+- ⏸️ Clear the temporary music palette when playback is paused, stopped or the current item is no longer music.
+- ↩️ Return to the user's existing app theme after the temporary palette is cleared. The feature should not change the Android system palette or wallpaper.
+- 🧩 Keep the user's selected base theme intact; Music Theme is an overlay, not a replacement theme.
+
+The native implementation is being developed inside the client, not as a separate ExteraGram plugin. Palette coverage is still being expanded, and the feature has not yet passed a complete Android build and on-device test.
 
 ### Project status
 
-The full exteraGram source tree is present in this repository as the starting codebase. Dixegram-specific application changes, Music Theme, package identity changes, and a verified APK build are still pending.
+The repository contains the exteraGram source tree and an in-progress Dixegram implementation. The Music Theme controller, cover-colour extraction and temporary theme-colour overlay have been added on the development branch. The build pipeline is being repaired; there is no verified release APK yet.
 
-### Dixegram roadmap
+### Current development goals
 
-- [ ] Replace the launcher icon with the Dixegram glass emblem across all app icon variants.
-- [ ] Rebrand app name and user-visible exteraGram identity to Dixegram where appropriate.
-- [ ] Implement native Music Theme using album-art-derived Material You / Material 3 colors.
-- [ ] Update the palette when the playing track changes.
-- [ ] Restore the exact user-selected theme when playback stops or Music Theme is disabled.
-- [ ] Preserve upstream credits, notices, and third-party licenses.
+- [x] Add the first native Music Theme controller and album-cover palette extraction path.
+- [x] Add a temporary theme-colour overlay that does not overwrite the selected base theme.
+- [x] Start restoring opaque message bubbles in line with the older 13.1.1 appearance.
+- [ ] Finish and validate the Android build.
+- [ ] Expand Music Theme coverage across the interface and test track-change / pause / stop behaviour on a device.
+- [ ] Add user-facing Music Theme settings and controls.
+- [ ] Complete Dixegram branding and prepare a test APK.
 
-These are planned tasks, not claims about completed functionality.
+Checked items describe code changes present in the development branch; they do not mean that the feature or app has been fully tested or released.
 
 ### Upstream
 
@@ -116,24 +137,45 @@ The upstream code is licensed under [GNU GPL v3.0 or later](LICENSE), with [addi
 <a id="русский"></a>
 ## Русский
 
-**Dixegram** — независимый форк Android-клиента Telegram, основанный на [exteraGram](https://github.com/exteraSquad/exteraGram). Главная запланированная собственная функция — встроенная **Music Theme**.
+**Dixegram** — независимый открытый Android-клиент Telegram, форк [exteraGram](https://github.com/exteraSquad/exteraGram), который, в свою очередь, основан на Telegram for Android. Цель проекта — сохранить привычный опыт использования Telegram, развивать собственный визуальный стиль, улучшать интерфейс и встроить **Music Theme** непосредственно в приложение.
 
-> Dixegram не является официальной версией Telegram или exteraGram, не связан с ними и не одобрен их авторами. Это модифицированный проект с отдельным названием и значком.
+> Dixegram не является официальной версией Telegram или exteraGram, не связан с ними и не одобрен их авторами. Это модифицированный клиент с собственным названием и оформлением.
+
+### Что за клиент Dixegram?
+
+Dixegram — альтернативное Android-приложение для использования Telegram, а не отдельная мессенджерная сеть, бот или самостоятельный музыкальный плеер. В его основе лежит код Telegram for Android и форк exteraGram, а сам проект развивает собственные решения для интерфейса и встроенные функции. Аккаунт и переписки остаются частью Telegram: Dixegram не создаёт отдельную систему аккаунтов или собственные серверы для сообщений.
+
+Задача проекта — сохранить привычные возможности Telegram и улучшения upstream-версии, дополняя их интегрированными функциями на стороне клиента. Первая крупная собственная функция в разработке — Music Theme.
+
+### Что такое Music Theme?
+
+**Music Theme** — разрабатываемая система динамической окраски интерфейса Dixegram. Вместо постоянного акцентного цвета она получает основные цвета из обложки воспроизводимой композиции и применяет созданную палитру к поддерживаемым элементам приложения.
+
+Как это должно работать:
+
+- 🎨 Извлекать основной цвет из обложки текущего трека и генерировать палитру в духе Material You / Material 3.
+- 🔄 Перестраивать и применять палитру при переключении композиции.
+- ⏸️ Убирать временную музыкальную палитру, если воспроизведение приостановлено, остановлено или текущий элемент больше не является музыкой.
+- ↩️ Возвращать исходное оформление выбранной пользователем темы после отключения временной палитры. Функция не должна менять системную палитру Android или обои.
+- 🧩 Не перезаписывать основную тему пользователя: Music Theme работает как временный слой поверх неё.
+
+Функция разрабатывается непосредственно в исходном коде клиента, а не как отдельный плагин ExteraGram. Поддержка элементов интерфейса ещё расширяется; полная Android-сборка и проверка на устройстве пока не завершены.
 
 ### Состояние проекта
 
-Полный исходный код exteraGram уже находится в этом репозитории и служит первоначальной кодовой основой. Изменения самого Dixegram, Music Theme, смена идентификатора приложения и проверенная сборка APK ещё впереди.
+В репозитории находится исходный код exteraGram и незавершённая реализация Dixegram. В ветку разработки уже добавлены контроллер Music Theme, извлечение цветов обложки и временный слой цветов темы. Сейчас исправляется система Android-сборки; проверенного APK для релиза пока нет.
 
-### План разработки
+### Текущие задачи разработки
 
-- [ ] Заменить значок приложения на стеклянный символ Dixegram во всех вариантах иконки.
-- [ ] Изменить название приложения и пользовательские обозначения exteraGram на Dixegram там, где это необходимо.
-- [ ] Реализовать встроенную Music Theme с палитрой Material You / Material 3 на основе обложки текущего трека.
-- [ ] Обновлять палитру при смене композиции.
-- [ ] Точно восстанавливать выбранную пользователем тему после остановки музыки или отключения Music Theme.
-- [ ] Сохранять авторские уведомления, лицензии и условия сторонних компонентов.
+- [x] Добавить первую версию нативного контроллера Music Theme и извлечение палитры из обложки.
+- [x] Добавить временный слой цветов темы, не перезаписывающий выбранную пользователем тему.
+- [x] Начать возвращение непрозрачных пузырей сообщений в соответствии с внешним видом версии 13.1.1.
+- [ ] Завершить и проверить Android-сборку.
+- [ ] Расширить окраску интерфейса и проверить смену треков, паузу и остановку на устройстве.
+- [ ] Добавить пользовательские настройки и переключатели Music Theme.
+- [ ] Завершить брендинг Dixegram и подготовить тестовый APK.
 
-Это планы, а не описание уже готовых возможностей.
+Отмеченные пункты означают, что соответствующие изменения добавлены в ветку разработки. Это не означает, что функции полностью протестированы или уже выпущены.
 
 ### Кодовая основа
 
