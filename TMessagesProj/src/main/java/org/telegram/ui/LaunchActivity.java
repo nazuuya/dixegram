@@ -628,6 +628,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         globalObserversGroup = NotificationCenter.getGlobalInstance()
             .createObserversGroup(this)
+            .add(NotificationCenter.didSetNewTheme)
             .add(NotificationCenter.needShowAlert)
             .add(NotificationCenter.reloadInterface)
             .add(NotificationCenter.suggestedLangpack)
@@ -7705,6 +7706,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     @SuppressWarnings("unchecked")
     public void didReceivedNotification(int id, final int account, Object... args) {
+        if (id == NotificationCenter.didSetNewTheme) {
+            MusicThemeController.onPlaybackChanged();
+        }
         if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset) {
             MusicThemeController.onPlaybackChanged();
         }
