@@ -9295,7 +9295,7 @@ public class Theme {
             return 0x00ffffff;
         }
         if (provider != null) {
-            return provider.getColor(key);
+            return getMusicThemeColor(key, provider.getColor(key));
         }
         return getColor(key, null, true);
     }
@@ -9311,7 +9311,7 @@ public class Theme {
                     return compactColor;
                 }
             }
-            return provider.getColor(key);
+            return getMusicThemeColor(key, provider.getColor(key));
         }
         return getColor(key);
     }
@@ -9352,7 +9352,7 @@ public class Theme {
         resolvingDividerColor = true;
         try {
             if (provider != null) {
-                return provider.getColor(key_divider);
+                return getMusicThemeColor(key_divider, provider.getColor(key_divider));
             }
             return getRawColor(key_divider, null, style != DividerStyle.LINE);
         } finally {
