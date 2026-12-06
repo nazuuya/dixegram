@@ -188,7 +188,7 @@ public final class CoverColorExtractor {
             return;
         }
         final Integer cached = cache.get(key);
-        if (cached != null) {
+        if (cached != null && cached != NO_SEED) {
             if (callback != null) {
                 callback.run(cached);
             }
@@ -222,7 +222,11 @@ public final class CoverColorExtractor {
             final int[] glowResult = glow;
             AndroidUtilities.runOnUIThread(() -> {
                 directPending.remove(key);
-                cache.put(key, result);
+                if (result != NO_SEED) {
+                    cache.put(key, result);
+                } else {
+                    cache.remove(key);
+                }
                 if (glowResult != null) {
                     glowCache.put(key, glowResult);
                 } else {
