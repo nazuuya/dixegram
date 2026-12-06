@@ -35,12 +35,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle cache
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          # Upstream ExteraGram uses a custom Gradle wrapper JAR not yet in Gradle's checksum allowlist.
-          # The distribution itself is still checksum-verified by the wrapper configuration.
-          validate-wrappers: false
+          gradle-version: '9.4.1'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -84,7 +82,7 @@ jobs:
           } > API_KEYS
 
       - name: Build APK
-        run: ./gradlew --no-daemon --stacktrace :TMessagesProj:assembleLiteBetaDebug
+        run: gradle --no-daemon --stacktrace :TMessagesProj:assembleLiteBetaDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
