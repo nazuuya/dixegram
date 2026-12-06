@@ -1769,6 +1769,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         CoverColorExtractor.extract(messageObject, receiver, seed -> {
             if (lastMessageObject == messageObject) {
+                MusicThemeController.onCoverExtracted(messageObject, seed);
                 updateCoverColors(true);
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerColorsChanged);
             }
