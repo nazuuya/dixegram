@@ -198,6 +198,12 @@ public class MessageDrawable extends Drawable {
         this.botButtonsBottom = botButtonsBottom;
     }
 
+    // Dixegram: keep chat bubbles opaque, matching the pre-translucent message appearance.
+    // Preserve zero as the "no gradient" sentinel and keep Drawable alpha animations intact.
+    private static int opaqueBubbleColor(int color) {
+        return color == 0 ? 0 : ColorUtils.setAlphaComponent(color, 0xFF);
+    }
+
     public void setTop(int top, int backgroundWidth, int backgroundHeight, boolean topNear, boolean bottomNear) {
         setTop(top, backgroundWidth, backgroundHeight, backgroundHeight, 0, 0, topNear, bottomNear);
     }
@@ -239,6 +245,10 @@ public class MessageDrawable extends Drawable {
         if (gradientColor1 != 0) {
             color = getColor(Theme.key_chat_outBubble);
         }
+        color = opaqueBubbleColor(color);
+        gradientColor1 = opaqueBubbleColor(gradientColor1);
+        gradientColor2 = opaqueBubbleColor(gradientColor2);
+        gradientColor3 = opaqueBubbleColor(gradientColor3);
         int num = 0;
         if (themePreview) {
             num = 2;
@@ -391,6 +401,7 @@ public class MessageDrawable extends Drawable {
         } else {
             color = getColor(isOut ? Theme.key_chat_outBubble : Theme.key_chat_inBubble);
         }
+        color = opaqueBubbleColor(color);
 
         boolean drawWithShadow = false && gradientShader == null && !isSelected && !isCrossfadeBackground;
         int shadowColor = getColor(isOut ? Theme.key_chat_outBubbleShadow : Theme.key_chat_inBubbleShadow);
