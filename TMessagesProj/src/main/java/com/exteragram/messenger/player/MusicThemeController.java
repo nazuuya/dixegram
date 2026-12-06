@@ -35,8 +35,14 @@ public final class MusicThemeController {
         final MediaController media = MediaController.getInstance();
         final MessageObject message = media.getPlayingMessageObject();
         if (message == null || media.isMessagePaused() || !message.isMusic()) {
+            requestedMessage = null;
+            artworkReceiver.setImageBitmap((Bitmap) null);
             Theme.setMusicThemeColors(null);
             return;
+        }
+        if (requestedMessage != message) {
+            requestedMessage = message;
+            artworkReceiver.setImageBitmap((Bitmap) null);
         }
         final Integer seed = CoverColorExtractor.getCachedSeed(message);
         if (seed != null && seed != CoverColorExtractor.NO_SEED) {
@@ -54,7 +60,6 @@ public final class MusicThemeController {
             });
             return;
         }
-        requestedMessage = message;
         if (PlayerCovers.setCover(artworkReceiver, message, 360, true) && artworkReceiver.hasBitmapImage()) {
             CoverColorExtractor.extract(message, artworkReceiver, seed -> onCoverExtracted(message, seed));
         }
