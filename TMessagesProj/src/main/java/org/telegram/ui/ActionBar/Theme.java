@@ -153,6 +153,25 @@ import java.util.concurrent.CountDownLatch;
 
 public class Theme {
 
+    // Dixegram: temporary album-art palette. Kept separate from saved theme data.
+    private static SparseIntArray musicThemeColors;
+
+    private static int getMusicThemeColor(int key, int fallback) {
+        final SparseIntArray colors = musicThemeColors;
+        if (colors != null) {
+            final int index = colors.indexOfKey(key);
+            if (index >= 0) {
+                return colors.valueAt(index);
+            }
+        }
+        return fallback;
+    }
+
+    public static void setMusicThemeColors(@Nullable SparseIntArray colors) {
+        musicThemeColors = colors == null ? null : colors.clone();
+        AndroidUtilities.runOnUIThread(() -> refreshThemeColors(false, true));
+    }
+
     public static final String DEFAULT_BACKGROUND_SLUG = "d";
     public static final String THEME_BACKGROUND_SLUG = "t";
     public static final String COLOR_BACKGROUND_SLUG = "c";
@@ -9298,7 +9317,7 @@ public class Theme {
     }
 
     public static int getCurrentColor(int key) {
-        return currentColors.get(key);
+        return getMusicThemeColor(key, currentColors.get(key));
     }
 
     public static int getColor(int key) {
@@ -9348,7 +9367,7 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
-        return getColorFromTable(currentColors, key, isDefault);
+        return getMusicThemeColor(key, getColorFromTable(currentColors, key, isDefault));
     }
 
     /**
