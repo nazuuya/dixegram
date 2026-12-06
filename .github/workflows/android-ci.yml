@@ -68,8 +68,15 @@ jobs:
       - name: Install Android SDK components
         run: |
           # API 37 is currently distributed through the Android SDK preview channel.
+          # The project requests CMake 4.0.0+, so select the newest available SDK package.
           sdkmanager --channel=3 --install "platforms;android-37.0"
-          sdkmanager --install "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+          CMAKE_PACKAGE="$(sdkmanager --list --channel=3 | grep -oE 'cmake;[0-9]+(\\.[0-9]+)+' | sort -Vu | awk '$0 >= "cmake;4.0.0"' | tail -n 1)"
+          if [ -z "$CMAKE_PACKAGE" ]; then
+            echo "No Android SDK CMake package >= 4.0.0 is available."
+            exit 1
+          fi
+          echo "Installing $CMAKE_PACKAGE"
+          sdkmanager --channel=3 --install "build-tools;36.0.0" "ndk;29.0.14206865" "$CMAKE_PACKAGE"
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
