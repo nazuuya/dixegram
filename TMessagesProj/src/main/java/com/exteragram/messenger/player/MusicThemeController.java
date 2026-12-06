@@ -32,9 +32,12 @@ public final class MusicThemeController {
         final AudioInfo audioInfo = media.getAudioInfo();
         final Bitmap cover = audioInfo != null ? audioInfo.getCover() : null;
         if (cover != null && !cover.isRecycled()) {
+            Theme.setMusicThemeColors(null);
             CoverColorExtractor.extractBitmap(message, cover, result -> {
                 if (result != CoverColorExtractor.NO_SEED) {
                     onCoverExtracted(message, result);
+                } else {
+                    Theme.setMusicThemeColors(null);
                 }
             });
         } else {
