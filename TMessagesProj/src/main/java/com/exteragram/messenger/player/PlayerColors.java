@@ -299,13 +299,13 @@ public final class PlayerColors {
         overrides.put(Theme.key_chat_outBubble, outgoingBubble);
         overrides.put(Theme.key_chat_inBubbleSelected, withTone(incomingBubble, dark ? 28f : 90f, 8.0));
         overrides.put(Theme.key_chat_outBubbleSelected, withTone(outgoingBubble, dark ? 38f : 82f, 22.0));
-        if (Theme.getColor(Theme.key_chat_outBubbleGradient1) != 0) {
+        if (Theme.getColorWithoutMusicTheme(Theme.key_chat_outBubbleGradient1) != 0) {
             overrides.put(Theme.key_chat_outBubbleGradient1, withTone(accent, dark ? 34f : 88f, 22.0));
         }
-        if (Theme.getColor(Theme.key_chat_outBubbleGradient2) != 0) {
+        if (Theme.getColorWithoutMusicTheme(Theme.key_chat_outBubbleGradient2) != 0) {
             overrides.put(Theme.key_chat_outBubbleGradient2, withTone(accent, dark ? 30f : 84f, 22.0));
         }
-        if (Theme.getColor(Theme.key_chat_outBubbleGradient3) != 0) {
+        if (Theme.getColorWithoutMusicTheme(Theme.key_chat_outBubbleGradient3) != 0) {
             overrides.put(Theme.key_chat_outBubbleGradient3, withTone(accent, dark ? 26f : 80f, 22.0));
         }
         overrides.put(Theme.key_chat_inBubbleShadow, incomingBubble);
