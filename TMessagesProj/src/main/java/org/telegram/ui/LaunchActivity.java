@@ -92,6 +92,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 
+import com.exteragram.messenger.player.MusicThemeController;
 import com.exteragram.messenger.messageexport.ChatScreenshotExportBridge;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.export.ui.ExportProgressSheet;
@@ -1493,7 +1494,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         currentAccount = UserConfig.selectedAccount;
         observersGroup = NotificationCenter.getInstance(currentAccount)
             .createObserversGroup(this)
-             .add(NotificationCenter.openBoostForUsersDialog)
+            .add(NotificationCenter.openBoostForUsersDialog)
             .add(NotificationCenter.appDidLogout)
             .add(NotificationCenter.messagePlayingDidStart)
             .add(NotificationCenter.messagePlayingPlayStateChanged)
@@ -1515,6 +1516,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             .add(NotificationCenter.currentUserPremiumStatusChanged)
             .add(NotificationCenter.chatSwitchedForum)
             .add(NotificationCenter.guardBotDecisionResult);
+        MusicThemeController.onPlaybackChanged();
     }
 
     private void syncDrawerContainerEnabled() {
