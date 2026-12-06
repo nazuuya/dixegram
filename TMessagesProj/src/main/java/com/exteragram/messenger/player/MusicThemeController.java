@@ -4,10 +4,12 @@
  */
 package com.exteragram.messenger.player;
 
+import android.graphics.Bitmap;
 import android.util.SparseIntArray;
 
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.audioinfo.AudioInfo;
 import org.telegram.ui.ActionBar.Theme;
 
 public final class MusicThemeController {
@@ -23,11 +25,21 @@ public final class MusicThemeController {
             return;
         }
         final Integer seed = CoverColorExtractor.getCachedSeed(message);
-        if (seed == null || seed == CoverColorExtractor.NO_SEED) {
-            Theme.setMusicThemeColors(null);
+        if (seed != null && seed != CoverColorExtractor.NO_SEED) {
+            applySeed(seed);
             return;
         }
-        applySeed(seed);
+        final AudioInfo audioInfo = media.getAudioInfo();
+        final Bitmap cover = audioInfo != null ? audioInfo.getCover() : null;
+        if (cover != null && !cover.isRecycled()) {
+            CoverColorExtractor.extractBitmap(message, cover, result -> {
+                if (result != CoverColorExtractor.NO_SEED) {
+                    onCoverExtracted(message, result);
+                }
+            });
+        } else {
+            Theme.setMusicThemeColors(null);
+        }
     }
 
     public static void onCoverExtracted(MessageObject message, int seed) {
