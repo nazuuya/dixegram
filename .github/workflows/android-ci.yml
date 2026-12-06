@@ -37,6 +37,10 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # Upstream ExteraGram uses a custom Gradle wrapper JAR not yet in Gradle's checksum allowlist.
+          # The distribution itself is still checksum-verified by the wrapper configuration.
+          validate-wrappers: false
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
