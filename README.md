@@ -25,6 +25,12 @@
 
 > Dixegram is not an official Telegram or exteraGram release and is not affiliated with or endorsed by either project. It is a modified client with its own name and visual identity.
 
+### What kind of client is Dixegram?
+
+Dixegram is an alternative Android app for using Telegram — not a separate messaging network, bot or standalone music player. It uses the Telegram for Android codebase and the exteraGram fork as its foundation, while this project develops its own interface decisions and built-in features. Your Telegram account and chats remain part of Telegram; Dixegram does not introduce a separate account system or its own messaging servers.
+
+The goal is to preserve familiar Telegram functionality and upstream improvements while adding integrated client-side features. The first major custom feature being developed is Music Theme.
+
 ### What is Music Theme?
 
 **Music Theme** is Dixegram's planned dynamic interface-colour system. Instead of applying a fixed accent, it derives a colour palette from the album artwork of the currently playing music and uses that palette to recolour supported parts of the app.
@@ -134,6 +140,12 @@ The upstream code is licensed under [GNU GPL v3.0 or later](LICENSE), with [addi
 **Dixegram** — независимый открытый Android-клиент Telegram, форк [exteraGram](https://github.com/exteraSquad/exteraGram), который, в свою очередь, основан на Telegram for Android. Цель проекта — сохранить привычный опыт использования Telegram, развивать собственный визуальный стиль, улучшать интерфейс и встроить **Music Theme** непосредственно в приложение.
 
 > Dixegram не является официальной версией Telegram или exteraGram, не связан с ними и не одобрен их авторами. Это модифицированный клиент с собственным названием и оформлением.
+
+### Что за клиент Dixegram?
+
+Dixegram — альтернативное Android-приложение для использования Telegram, а не отдельная мессенджерная сеть, бот или самостоятельный музыкальный плеер. В его основе лежит код Telegram for Android и форк exteraGram, а сам проект развивает собственные решения для интерфейса и встроенные функции. Аккаунт и переписки остаются частью Telegram: Dixegram не создаёт отдельную систему аккаунтов или собственные серверы для сообщений.
+
+Задача проекта — сохранить привычные возможности Telegram и улучшения upstream-версии, дополняя их интегрированными функциями на стороне клиента. Первая крупная собственная функция в разработке — Music Theme.
 
 ### Что такое Music Theme?
 
