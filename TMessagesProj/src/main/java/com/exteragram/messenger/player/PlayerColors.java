@@ -277,7 +277,7 @@ public final class PlayerColors {
         return new CoverResourcesProvider(base, overrides, dark);
     }
 
-    private SparseIntArray buildOverrides() {
+    public SparseIntArray buildOverrides() {
         final SparseIntArray overrides = new SparseIntArray();
         overrides.put(Theme.key_dialogBackground, background);
         overrides.put(Theme.key_windowBackgroundWhite, background);
