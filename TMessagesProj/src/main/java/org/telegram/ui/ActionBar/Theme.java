@@ -168,8 +168,28 @@ public class Theme {
     }
 
     public static void setMusicThemeColors(@Nullable SparseIntArray colors) {
-        musicThemeColors = colors == null ? null : colors.clone();
+        final SparseIntArray next = colors == null ? null : colors.clone();
+        final SparseIntArray current = musicThemeColors;
+        if (sameMusicThemeColors(current, next)) {
+            return;
+        }
+        musicThemeColors = next;
         AndroidUtilities.runOnUIThread(() -> refreshThemeColors(false, true));
+    }
+
+    private static boolean sameMusicThemeColors(SparseIntArray first, SparseIntArray second) {
+        if (first == second) {
+            return true;
+        }
+        if (first == null || second == null || first.size() != second.size()) {
+            return false;
+        }
+        for (int i = 0; i < first.size(); i++) {
+            if (first.keyAt(i) != second.keyAt(i) || first.valueAt(i) != second.valueAt(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static final String DEFAULT_BACKGROUND_SLUG = "d";
